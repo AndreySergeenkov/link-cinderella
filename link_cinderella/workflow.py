@@ -307,6 +307,8 @@ def review_batch_or_report(root: Path, review, limit: int, *, compact=False) -> 
 
 
 def saved_status(root: Path, *, output: Path | None = None, include_interim: bool = False) -> dict:
+    root = root.resolve()
+    output = output.resolve() if output is not None else None
     capture = completed_run(root)
     revision = capture.get("revision", 0)
     options = capture.get("options") or {}

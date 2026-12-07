@@ -29,7 +29,7 @@ class AuditBusy(ValueError):
 
 @contextmanager
 def audit_lock(root: Path):
-    path = root / ".continuation.lock"
+    path = root.resolve() / ".continuation.lock"
     if path.exists() and (path.resolve() != path or _is_reparse(path)):
         raise ValueError("Invalid audit lock file")
     with path.open("a+b") as handle:

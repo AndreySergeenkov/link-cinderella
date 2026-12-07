@@ -144,6 +144,7 @@ def read_verified_gzip(path: Path, expected: dict, *, error: str) -> bytes:
 
 
 def verified_report(source: Path, manifest: dict, *, history_records: dict | None = None) -> dict:
+    source = source.resolve()
     report_path = source / capture_data_name(manifest)
     if report_path.resolve() != report_path:
         raise ValueError("The saved audit data does not match the manifest")
