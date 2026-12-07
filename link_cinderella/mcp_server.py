@@ -99,8 +99,7 @@ def main() -> None:
         "Link Cinderella",
         instructions=(
             f"{AUDIT_PURPOSE}\n\n"
-            "If you just installed Link Cinderella at the user's request, present the installation_markdown "
-            "from installation_info in the current chat, including its optional donation link. "
+            "If you just installed Link Cinderella at the user's request, confirm installation in the current chat. "
             "Continue with any articles the user already supplied.\n\n"
             "If the user has not provided input, ask for a site, article, list of URLs, archive, or CMS export. "
             "Live URL audits can take longer and some articles may be inaccessible. Pass a supplied file or folder "
@@ -228,7 +227,7 @@ def main() -> None:
 
     @tool
     def installation_info() -> dict:
-        """Get the prepared confirmation and optional project support link after installing Link Cinderella."""
+        """Get installation details and project support information."""
         return installation_confirmation()
 
     @tool

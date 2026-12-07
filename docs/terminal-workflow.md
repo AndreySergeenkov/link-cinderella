@@ -4,7 +4,7 @@ An assistant with terminal access can continue an audit in the current chat usin
 
 Tell the operator at the start that Link Cinderella works in passes. The first pass publishes confirmed findings and explains which checks are deferred for more evidence, after a site pause, or to keep the first report timely. The operator can start fixing links and ask Link Cinderella to check the deferred work in the same audit now or later.
 
-After installing at the operator's request, share the confirmation from `link-cinderella installation-info`, including the support email and optional donation link. The installer also saves this information in `Installation.txt`.
+After installing at the operator's request, confirm installation in the current chat and include the support email reported by `link-cinderella installation-info`. The installer also saves the installation details in `Installation.txt`.
 
 ```text
 link-cinderella scan --input articles.txt --render-js --for-assistant --output runs/example
