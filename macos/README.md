@@ -4,7 +4,7 @@ The package installs both CPU architectures in `/Applications/Link Cinderella`. 
 
 ## Build and verify
 
-Use Python 3.12 or later with pip, `bsdtar` with XAR and cpio support, and `mkbom`. On Linux or in WSL, use libarchive's `bsdtar` and [bomutils](https://github.com/hogliux/bomutils). Run from the project root.
+On macOS, use Python 3.12 or later with pip and Apple's `pkgbuild` and `productbuild` commands. Run from the project root.
 
 ```sh
 python3 macos/build.py

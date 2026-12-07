@@ -1,11 +1,8 @@
-"""Build one macOS Installer package on macOS or a Linux host (including WSL)."""
+"""Build one universal macOS Installer package on macOS."""
 
 import argparse
 import hashlib
-import math
-import os
 import shutil
-import stat
 import subprocess
 import sys
 import tarfile
@@ -84,43 +81,13 @@ def write_xml(xml, path):
     ET.ElementTree(xml).write(path, encoding="UTF-8", xml_declaration=True)
 
 
-def make_bom(payload, entries, component):
-    # Pass a file list to mkbom. The Linux implementation's directory walk
-    # omits dotfiles, including tldextract's bundled public suffix list.
-    records = [(p, p.lstat()) for p in entries]
-    regular = [p for p, status in records if stat.S_ISREG(status.st_mode)]
-    checksums = {}
-    for start in range(0, len(regular), 200):
-        batch = regular[start:start+200]
-        result = subprocess.check_output(["cksum", *batch], text=True)
-        checksums.update(zip(batch, (line.split()[0] for line in result.splitlines()), strict=True))
-    file_list = component.parent.parent / "bom-files.txt"
-    with file_list.open("w", encoding="utf-8") as file:
-        for path, status in records:
-            relative = "." if path == payload else "./" + path.relative_to(payload).as_posix()
-            fields = [relative, f"{status.st_mode:o}", "0/80", str(int(status.st_mtime))]
-            if stat.S_ISLNK(status.st_mode):
-                target = os.readlink(path)
-                checksum = subprocess.check_output(["cksum"], input=os.fsencode(target)).split()[0].decode("ascii")
-                fields.extend((str(status.st_size), checksum, target))
-            elif stat.S_ISREG(status.st_mode):
-                fields.extend((str(status.st_size), checksums[path]))
-            file.write("\t".join(fields) + "\n")
-    subprocess.run(["mkbom", "-i", str(file_list), str(component / "Bom")], check=True)
-
-
-def make_package(payload, flat, output, version):
-    component = flat / "base.pkg"
-    component.mkdir(parents=True)
-    entries = [payload, *payload.rglob("*")]
-    kilobytes = math.ceil(sum(p.lstat().st_size for p in entries) / 1024)
-    info = ET.Element("pkg-info", {"format-version": "2", "identifier": IDENTIFIER, "version": version,
-                                   "install-location": INSTALL_LOCATION, "auth": "root"})
-    ET.SubElement(info, "payload", installKBytes=str(kilobytes), numberOfFiles=str(len(entries)))
-    write_xml(info, component / "PackageInfo")
-    make_bom(payload, entries, component)
-    subprocess.run(["bsdtar", "-czf", str(component / "Payload"), "--format", "odc", "--no-xattrs",
-                    "--uid", "0", "--gid", "80", "-C", str(payload), "."], check=True)
+def make_package(payload, package_dir, output, version):
+    package_dir.mkdir()
+    component = package_dir / "base.pkg"
+    subprocess.run([
+        "pkgbuild", "--root", str(payload), "--identifier", IDENTIFIER, "--version", version,
+        "--install-location", INSTALL_LOCATION, str(component),
+    ], check=True)
 
     distribution = ET.Element("installer-gui-script", minSpecVersion="2")
     ET.SubElement(distribution, "title").text = "Link Cinderella"
@@ -134,10 +101,12 @@ def make_package(payload, flat, output, version):
     ET.SubElement(outline, "line", choice="base")
     choice = ET.SubElement(distribution, "choice", id="base", title="Link Cinderella")
     ET.SubElement(choice, "pkg-ref", id=IDENTIFIER)
-    ET.SubElement(distribution, "pkg-ref", id=IDENTIFIER, version=version).text = "#base.pkg"
-    write_xml(distribution, flat / "Distribution")
-    subprocess.run(["bsdtar", "-cf", str(output), "--format", "xar", "--uid", "0", "--gid", "80",
-                    "-C", str(flat), "Distribution", "base.pkg"], check=True)
+    ET.SubElement(distribution, "pkg-ref", id=IDENTIFIER, version=version).text = component.name
+    distribution_path = package_dir / "Distribution"
+    write_xml(distribution, distribution_path)
+    subprocess.run([
+        "productbuild", "--distribution", str(distribution_path), "--package-path", str(package_dir), str(output),
+    ], check=True)
 
 
 def main():
@@ -146,15 +115,16 @@ def main():
     modes.add_argument("--both", action="store_true", help="build the standard and passive-journal installers")
     modes.add_argument("--journal-only", action="store_true", help="build only the passive-journal installer")
     args = parser.parse_args()
-    if sys.platform == "win32" or not all(shutil.which(tool) for tool in ("mkbom", "bsdtar")):
-        raise SystemExit("Build with Python 3.12+, bsdtar and mkbom on macOS or Linux (including WSL).")
+    if sys.platform != "darwin" or sys.version_info[:2] < (3, 12) or not all(
+        shutil.which(tool) for tool in ("pkgbuild", "productbuild")
+    ):
+        raise SystemExit("Build on macOS with Python 3.12+, pkgbuild and productbuild.")
     version = tomllib.loads((PROJECT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["version"]
     cache = PROJECT / "build/macos"
     cache.mkdir(parents=True, exist_ok=True)
     dist = PROJECT / "dist"
     dist.mkdir(exist_ok=True)
 
-    # WSL's Linux filesystem preserves executable modes and the Python runtime's symlinks.
     with TemporaryDirectory(prefix="link-cinderella-macos-") as temp:
         stage = Path(temp)
         payload = stage / "payload"
@@ -185,7 +155,7 @@ def main():
                 marker.write_text(mode + "\n", encoding="ascii")
             final = dist / f"Link-Cinderella-{version}-macOS{suffix}.pkg"
             built = stage / final.name
-            make_package(payload, stage / ("flat" + suffix), built, version)
+            make_package(payload, stage / ("package" + suffix), built, version)
             partial = final.with_suffix(".pkg.part")
             shutil.copyfile(built, partial)
             partial.replace(final)
