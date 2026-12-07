@@ -1,0 +1,25 @@
+Link Cinderella
+
+Open Connect Codex.command or Connect Claude Code.command to register the MCP
+tools with your assistant. If the tools do not appear in the current chat, open
+a new session. Give the assistant a site, a CMS export, or article URLs.
+
+Link Cinderella helps editors clean up links across published articles. Its
+reports show which links still deliver the cited material, which need fixing
+and which remain uncertain. Check the full review queue, including lost
+sources. Confirmed abuse appears first in the report.
+
+For terminal use, run "/Applications/Link Cinderella/link-cinderella" --help.
+Start one scan with --for-assistant. The first pass publishes the report with
+confirmed findings and reasons for deferred checks. You can start fixing links
+and ask Link Cinderella to check the deferred work in the same audit now or
+later. Each continuation publishes updated cumulative files and a separate CSV
+of newly confirmed fixes.
+Use installation-info to get the prepared installation confirmation and
+optional support link.
+For JavaScript checks, Link Cinderella uses installed Chrome or Edge. On a
+Mac with neither browser, run the same command with install-browser to download
+Chromium to your user account.
+
+MCP audit runs are stored in ~/Library/Application Support/Link Cinderella/runs.
+Optional donation to support Link Cinderella: https://sergeenkov.com/support/

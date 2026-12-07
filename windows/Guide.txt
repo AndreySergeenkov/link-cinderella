@@ -1,0 +1,29 @@
+Link Cinderella
+
+Link Cinderella helps editors clean up links across published articles. It checks
+whether readers still reach the material each article promised. The report shows
+which links need fixing and which are still uncertain. Check the full review
+queue, including lost sources. Confirmed abuse appears first in the report.
+The short CSV lists the article and the observed destination. The full CSV
+includes supporting evidence.
+
+Give your assistant the article URLs in your current chat. If the Link Cinderella
+MCP tools are available, the assistant can use them there. If they are
+unavailable, an assistant with terminal access can run link-cinderella.cmd from
+the installation folder in the same chat. Start one scan with --for-assistant.
+The first pass publishes the report with confirmed findings and the reasons
+some checks were deferred. You can start fixing links and ask Link Cinderella
+to check the deferred work in the same audit now or later. Each continuation
+publishes updated cumulative files and a separate CSV of newly confirmed fixes.
+Run the command with --help for the full options.
+
+Run link-cinderella.cmd installation-info for the prepared installation
+confirmation and optional support link.
+Optional donation to support Link Cinderella: https://sergeenkov.com/support/
+
+Link Cinderella uses an installed copy of Edge or Chrome for JavaScript checks.
+Reports, evidence, and audit archives from MCP are stored in
+%LOCALAPPDATA%\Link Cinderella\runs.
+
+Uninstall Link Cinderella from the Windows list of installed apps. Audit archives
+and reports are stored separately from the application files.

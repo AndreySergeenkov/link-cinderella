@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "link-cinderella"
+version = "0.2.49"
+description = "Link Cinderella helps agents audit outbound links in published articles"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["beautifulsoup4>=4.12,<5", "defusedxml>=0.7,<1", "truststore>=0.10,<1", "tldextract>=5.3,<6", "pypdf>=6.14,<8", "selectolax>=0.4,<1", "openpyxl>=3.1.5,<4", "trafilatura>=2,<3", "warcio>=1.7,<2"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.15,<2"]
+browser = ["playwright>=1.50,<2", "curl_cffi>=0.13,<1"]
+
+[project.scripts]
+link-cinderella = "link_cinderella.cli:main"
+link-cinderella-mcp = "link_cinderella.mcp_server:main"
+
+[tool.setuptools.packages.find]
+include = ["link_cinderella*"]

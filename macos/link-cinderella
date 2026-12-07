@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+folder=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
+arch=$(uname -m)
+case "$arch" in
+    arm64|x86_64) ;;
+    *) echo "Link Cinderella requires an Apple Silicon or Intel Mac." >&2; exit 1 ;;
+esac
+exec "$folder/runtime-$arch/bin/python3" -I -B -m link_cinderella.macos_launcher "$@"

@@ -1,0 +1,66 @@
+name: macOS installer
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install packaging tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libarchive-tools
+          git clone https://github.com/hogliux/bomutils.git "$RUNNER_TEMP/bomutils"
+          git -C "$RUNNER_TEMP/bomutils" checkout --detach c247002e2f49878bab32dd0fcf805810ae0992cb
+          make -C "$RUNNER_TEMP/bomutils" -j2 all
+          echo "$RUNNER_TEMP/bomutils/build/bin" >> "$GITHUB_PATH"
+      - run: python macos/build.py
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos-installer
+          path: dist/Link-Cinderella-*-macOS.pkg
+          if-no-files-found: error
+          retention-days: 7
+
+  install:
+    needs: package
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-15
+            arch: arm64
+          - os: macos-15-intel
+            arch: x86_64
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: macos-installer
+          path: dist
+      - name: Install and verify the package on the requested architecture
+        env:
+          EXPECTED_ARCH: ${{ matrix.arch }}
+          CHECK_PACKAGED_BROWSER: '1'
+        run: |
+          test "$(uname -m)" = "$EXPECTED_ARCH"
+          sudo installer -pkg dist/Link-Cinderella-*-macOS.pkg -target /
+          pkgutil --pkg-info com.sergeenkov.link-cinderella
+          app="/Applications/Link Cinderella"
+          "$app/link-cinderella" install-browser
+          "$app/runtime-$EXPECTED_ARCH/bin/python3" -I -B macos/check_install.py "$app/link-cinderella"
