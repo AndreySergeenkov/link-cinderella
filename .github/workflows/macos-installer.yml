@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   package:
-    runs-on: ubuntu-24.04
+    runs-on: macos-15
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
@@ -17,14 +17,6 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
-      - name: Install packaging tools
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libarchive-tools
-          git clone https://github.com/hogliux/bomutils.git "$RUNNER_TEMP/bomutils"
-          git -C "$RUNNER_TEMP/bomutils" checkout --detach c247002e2f49878bab32dd0fcf805810ae0992cb
-          make -C "$RUNNER_TEMP/bomutils" -j2 all
-          echo "$RUNNER_TEMP/bomutils/build/bin" >> "$GITHUB_PATH"
       - run: python macos/build.py
       - uses: actions/upload-artifact@v7
         with:
