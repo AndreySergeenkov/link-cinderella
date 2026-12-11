@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "link-cinderella"
-version = "0.2.50"
+version = "0.2.51"
 description = "Link Cinderella helps agents audit outbound links in published articles"
 readme = "README.md"
 requires-python = ">=3.11"
